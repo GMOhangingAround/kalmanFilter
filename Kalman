@@ -1,0 +1,31 @@
+#include "Arduino.h"
+#define pin 34
+
+double x = 0;
+double P = 1;
+double R = 10;
+double Q = 0.1;
+double K;
+
+void kalmanFilter(double z) {
+  P = P + Q; // Predict
+  // update
+  K = P / (P+R);
+  x = x + K * (z-x);
+  P = (1 - K) * P;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(pin, INPUT);
+}
+
+void loop() {
+  double z = analogRead(pin);
+  kalmanFilter(z);
+  Serial.print(z);
+  Serial.print(",");
+  Serial.println(x);
+  delay(200);
+}
+
